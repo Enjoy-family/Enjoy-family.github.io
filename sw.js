@@ -1,6 +1,6 @@
 // Service worker minimal : permet d'installer l'appli et garde une copie
 // des fichiers du site pour démarrer vite. Les données viennent toujours de Supabase.
-const CACHE = 'famille-v3';
+const CACHE = 'famille-v4';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
 
 self.addEventListener('install', e => {

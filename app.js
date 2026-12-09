@@ -106,7 +106,7 @@ $('#fLogin').addEventListener('submit', async e => {
   $('#bLogin').disabled = false;
   if (error) { $('#loginMsg').textContent = /rate|seconds/i.test(error.message) ? 'Trop de demandes : attends une minute avant de redemander un code.' : "L'envoi a échoué. Réessaie dans une minute."; return; }
   $('#fLogin').hidden = true; $('#fCode').hidden = false; $('#code').focus();
-  $('#loginMsg').textContent = `Code envoyé à ${email}. Tape-le ici (pense à regarder dans les spams).`;
+  $('#loginMsg').textContent = `E-mail envoyé à ${email}. Ouvre le lien qu'il contient dans ce même navigateur (ou tape le code s'il y en a un). Pense à regarder dans les spams.`;
 });
 $('#fCode').addEventListener('submit', async e => {
   e.preventDefault();
