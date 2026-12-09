@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>À la maison — Famille Durand</title>
+<meta name="theme-color" content="#d9432a">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="À la maison">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band" style="padding-bottom:18px">
+  <div class="wrap">
+    <h1>À la maison</h1>
+    <nav aria-label="Modules">
+      <span class="on">Repas</span>
+      <span class="soon" title="Bientôt">Livres & écrans</span>
+      <span class="soon" title="Bientôt">Garanties</span>
+      <span class="soon" title="Bientôt">Travaux & astuces</span>
+    </nav>
+    <div class="who"><span id="who"></span><button id="logout" hidden>Se déconnecter</button></div>
+  </div>
+</header>
+
+<!-- Connexion -->
+<section class="band" id="vLogin" hidden>
+  <div class="login">
+    <h2>Bienvenue</h2>
+    <p>Entre ton adresse e-mail : tu recevras un lien pour te connecter, sans mot de passe.</p>
+    <form id="fLogin">
+      <input type="email" id="email" required placeholder="prenom@exemple.fr" autocomplete="email" aria-label="Adresse e-mail">
+      <button class="pri" id="bLogin">Recevoir le lien</button>
+    </form>
+    <p class="small" id="loginMsg"></p>
+  </div>
+</section>
+
+<!-- Pas membre -->
+<section class="band" id="vRefus" hidden>
+  <div class="login">
+    <h2>Accès réservé</h2>
+    <p>Cette adresse n'est pas dans la liste de la famille. Demande à Ronan de l'ajouter.</p>
+  </div>
+</section>
+
+<!-- Appli -->
+<main id="vApp" hidden>
+  <section class="band">
+    <div class="wrap">
+      <div class="wk">
+        <h2 id="wkTitle">Semaine</h2>
+        <div class="ctl">
+          <button id="prev" aria-label="Semaine précédente">‹</button>
+          <button id="now">Cette semaine</button>
+          <button id="next" aria-label="Semaine suivante">›</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="band" style="background:var(--card)">
+    <div class="wrap two">
+      <div>
+        <h2>Carnet de recettes</h2>
+        <div class="row"><input id="q" placeholder="Chercher une recette ou un ingrédient" aria-label="Chercher"><button class="pri" id="addRec">Ajouter</button></div>
+        <div id="recs"></div>
+      </div>
+      <div>
+        <h2>Liste de courses</h2>
+        <form class="row" id="cForm"><input id="cIn" placeholder="Ajouter un article" aria-label="Article"><button class="pri">Ajouter</button></form>
+        <ul class="list" id="courses"></ul>
+        <p><button id="clearDone" hidden>Retirer les articles cochés</button></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="mMeal" role="dialog" aria-modal="true" aria-labelledby="mmT">
+  <form class="box" id="fMeal">
+    <h2 id="mmT">Repas</h2>
+    <label>Au menu<input id="mmIn" list="recList" placeholder="Ex. gratin de pâtes, crêpes…" autocomplete="off"></label>
+    <datalist id="recList"></datalist>
+    <label>Note<input id="mmNote" placeholder="Ex. Maël absent, invités…"></label>
+    <div class="btns"><button type="button" id="mmDel">Vider</button><button type="button" data-close>Fermer</button><button class="pri">Enregistrer</button></div>
+  </form>
+</div>
+<div class="modal" id="mRec" role="dialog" aria-modal="true" aria-labelledby="mrT">
+  <form class="box" id="fRec">
+    <h2 id="mrT">Recette</h2>
+    <label>Nom<input id="rName" required></label>
+    <label>Ingrédients (un par ligne)<textarea id="rIng" rows="6"></textarea></label>
+    <label>Étiquettes (séparées par des virgules)<input id="rTags" placeholder="rapide, végétarien, du week-end"></label>
+    <label>Notes / astuces<textarea id="rNote" rows="3"></textarea></label>
+    <div class="btns"><button type="button" id="rDel">Supprimer</button><button type="button" data-close>Fermer</button><button class="pri">Enregistrer</button></div>
+  </form>
+</div>
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
