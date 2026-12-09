@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="À la maison">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="band" style="padding-bottom:18px">
@@ -33,10 +33,15 @@
 <section class="band" id="vLogin" hidden>
   <div class="login">
     <h2>Bienvenue</h2>
-    <p>Entre ton adresse e-mail : tu recevras un lien pour te connecter, sans mot de passe.</p>
+    <p>Entre ton adresse e-mail : tu recevras un code pour te connecter, sans mot de passe.</p>
     <form id="fLogin">
       <input type="email" id="email" required placeholder="prenom@exemple.fr" autocomplete="email" aria-label="Adresse e-mail">
-      <button class="pri" id="bLogin">Recevoir le lien</button>
+      <button class="pri" id="bLogin">Recevoir le code</button>
+    </form>
+    <form id="fCode" hidden>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code reçu par e-mail" aria-label="Code reçu par e-mail" style="text-align:center;font-size:22px;letter-spacing:.2em">
+      <button class="pri" id="bCode">Se connecter</button>
+      <button type="button" id="bBack">Changer d'adresse</button>
     </form>
     <p class="small" id="loginMsg"></p>
   </div>
@@ -105,7 +110,7 @@
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

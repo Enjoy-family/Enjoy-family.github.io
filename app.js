@@ -95,7 +95,8 @@ async function onSession(session) {
   show('#vApp');
   await loadAll(); live();
 }
-sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') onSession(session); });
+// setTimeout : ne jamais appeler Supabase directement dans ce rappel (sinon blocage)
+sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') setTimeout(() => onSession(session), 0); });
 
 $('#fLogin').addEventListener('submit', async e => {
   e.preventDefault();
@@ -103,8 +104,19 @@ $('#fLogin').addEventListener('submit', async e => {
   $('#bLogin').disabled = true; $('#loginMsg').textContent = 'Envoi…';
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
   $('#bLogin').disabled = false;
-  $('#loginMsg').textContent = error ? "L'envoi a échoué. Réessaie dans une minute." : `C'est parti : ouvre le lien reçu à ${email} sur cet appareil.`;
+  if (error) { $('#loginMsg').textContent = /rate|seconds/i.test(error.message) ? 'Trop de demandes : attends une minute avant de redemander un code.' : "L'envoi a échoué. Réessaie dans une minute."; return; }
+  $('#fLogin').hidden = true; $('#fCode').hidden = false; $('#code').focus();
+  $('#loginMsg').textContent = `Code envoyé à ${email}. Tape-le ici (pense à regarder dans les spams).`;
 });
+$('#fCode').addEventListener('submit', async e => {
+  e.preventDefault();
+  const token = $('#code').value.replace(/\D/g, ''); if (!token) return;
+  $('#bCode').disabled = true; $('#loginMsg').textContent = 'Vérification…';
+  const { error } = await sb.auth.verifyOtp({ email: $('#email').value.trim(), token, type: 'email' });
+  $('#bCode').disabled = false;
+  $('#loginMsg').textContent = error ? 'Code incorrect ou expiré. Vérifie-le ou redemande un code.' : '';
+});
+$('#bBack').onclick = () => { $('#fCode').hidden = true; $('#fLogin').hidden = false; $('#code').value = ''; $('#loginMsg').textContent = ''; };
 $('#logout').onclick = () => sb.auth.signOut();
 
 /* ---------- fenêtres ---------- */
