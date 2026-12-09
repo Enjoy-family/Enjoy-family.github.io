@@ -96,27 +96,52 @@ async function onSession(session) {
   await loadAll(); live();
 }
 // setTimeout : ne jamais appeler Supabase directement dans ce rappel (sinon blocage)
-sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') setTimeout(() => onSession(session), 0); });
+sb.auth.onAuthStateChange((ev, session) => {
+  if (ev === 'PASSWORD_RECOVERY') return setTimeout(() => { show('#vLogin'); pane('#fNewPwd'); }, 0);
+  if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') setTimeout(() => onSession(session), 0);
+});
+
+const msg = t => $('#loginMsg').textContent = t || '';
+const pane = id => { ['#fLogin','#fSignup','#fForgot','#fNewPwd'].forEach(f => $(f).hidden = f !== id); $('#toSignup').parentElement.hidden = id !== '#fLogin'; msg(''); };
+const busy = (b, on) => { $(b).disabled = on; };
+const frMsg = e => {
+  const m = (e && e.message) || '';
+  if (/invalid login/i.test(m)) return 'Adresse ou mot de passe incorrect.';
+  if (/already registered|already exists/i.test(m)) return 'Ce compte existe déjà : connecte-toi, ou utilise « Mot de passe oublié ».';
+  if (/famille|database error saving new user/i.test(m)) return "Cette adresse n'est pas dans la liste de la famille.";
+  if (/not confirmed/i.test(m)) return "Compte pas encore confirmé : demande à Ronan.";
+  if (/rate|seconds/i.test(m)) return 'Trop de tentatives : attends une minute.';
+  if (/weak|at least/i.test(m)) return 'Mot de passe trop court (8 caractères minimum).';
+  return "Ça n'a pas marché, réessaie.";
+};
+$('#toSignup').onclick = e => { e.preventDefault(); $('#sEmail').value = $('#email').value; pane('#fSignup'); };
+$('#toForgot').onclick = e => { e.preventDefault(); $('#fEmail').value = $('#email').value; pane('#fForgot'); };
+document.querySelectorAll('.login .back').forEach(b => b.onclick = () => pane('#fLogin'));
 
 $('#fLogin').addEventListener('submit', async e => {
-  e.preventDefault();
-  const email = $('#email').value.trim(); if (!email) return;
-  $('#bLogin').disabled = true; $('#loginMsg').textContent = 'Envoi…';
-  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
-  $('#bLogin').disabled = false;
-  if (error) { $('#loginMsg').textContent = /rate|seconds/i.test(error.message) ? 'Trop de demandes : attends une minute avant de redemander un code.' : "L'envoi a échoué. Réessaie dans une minute."; return; }
-  $('#fLogin').hidden = true; $('#fCode').hidden = false; $('#code').focus();
-  $('#loginMsg').textContent = `E-mail envoyé à ${email}. Ouvre le lien qu'il contient dans ce même navigateur (ou tape le code s'il y en a un). Pense à regarder dans les spams.`;
+  e.preventDefault(); busy('#bLogin', true); msg('Connexion…');
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pwd').value });
+  busy('#bLogin', false); msg(error ? frMsg(error) : '');
 });
-$('#fCode').addEventListener('submit', async e => {
-  e.preventDefault();
-  const token = $('#code').value.replace(/\D/g, ''); if (!token) return;
-  $('#bCode').disabled = true; $('#loginMsg').textContent = 'Vérification…';
-  const { error } = await sb.auth.verifyOtp({ email: $('#email').value.trim(), token, type: 'email' });
-  $('#bCode').disabled = false;
-  $('#loginMsg').textContent = error ? 'Code incorrect ou expiré. Vérifie-le ou redemande un code.' : '';
+$('#fSignup').addEventListener('submit', async e => {
+  e.preventDefault(); busy('#bSignup', true); msg('Création…');
+  const { data, error } = await sb.auth.signUp({ email: $('#sEmail').value.trim(), password: $('#sPwd').value, options: { emailRedirectTo: location.origin + location.pathname } });
+  busy('#bSignup', false);
+  if (error) return msg(frMsg(error));
+  if (!data.session) msg('Compte créé. Ouvre le lien de confirmation reçu par e-mail, puis connecte-toi ici.');
 });
-$('#bBack').onclick = () => { $('#fCode').hidden = true; $('#fLogin').hidden = false; $('#code').value = ''; $('#loginMsg').textContent = ''; };
+$('#fForgot').addEventListener('submit', async e => {
+  e.preventDefault(); busy('#bForgot', true); msg('Envoi…');
+  const { error } = await sb.auth.resetPasswordForEmail($('#fEmail').value.trim(), { redirectTo: location.origin + location.pathname });
+  busy('#bForgot', false); msg(error ? frMsg(error) : 'Lien envoyé. Ouvre-le dans Safari pour choisir ton nouveau mot de passe.');
+});
+$('#fNewPwd').addEventListener('submit', async e => {
+  e.preventDefault(); busy('#bNewPwd', true);
+  const { data, error } = await sb.auth.updateUser({ password: $('#nPwd').value });
+  busy('#bNewPwd', false);
+  if (error) return msg(frMsg(error));
+  pane('#fLogin'); onSession({ user: data.user });
+});
 $('#logout').onclick = () => sb.auth.signOut();
 
 /* ---------- fenêtres ---------- */

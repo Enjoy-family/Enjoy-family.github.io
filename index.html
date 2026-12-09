@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="À la maison">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="band" style="padding-bottom:18px">
@@ -33,17 +33,31 @@
 <section class="band" id="vLogin" hidden>
   <div class="login">
     <h2>Bienvenue</h2>
-    <p>Entre ton adresse e-mail : tu recevras de quoi te connecter, sans mot de passe.</p>
-    <form id="fLogin">
-      <input type="email" id="email" required placeholder="prenom@exemple.fr" autocomplete="email" aria-label="Adresse e-mail">
-      <button class="pri" id="bLogin">Recevoir le lien</button>
+    <form id="fLogin" autocomplete="on">
+      <input type="email" id="email" name="email" required placeholder="Adresse e-mail" autocomplete="username" aria-label="Adresse e-mail">
+      <input type="password" id="pwd" name="password" required minlength="8" placeholder="Mot de passe" autocomplete="current-password" aria-label="Mot de passe">
+      <button class="pri" id="bLogin">Se connecter</button>
     </form>
-    <form id="fCode" hidden>
-      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code (si l'e-mail en contient un)" aria-label="Code reçu par e-mail" style="text-align:center;font-size:22px;letter-spacing:.2em">
-      <button class="pri" id="bCode">Se connecter</button>
-      <button type="button" id="bBack">Changer d'adresse</button>
+    <p class="small"><a href="#" id="toSignup">Première fois ? Créer mon mot de passe</a> · <a href="#" id="toForgot">Mot de passe oublié</a></p>
+    <form id="fSignup" hidden autocomplete="on">
+      <p>Première connexion : choisis ton mot de passe (8 caractères minimum). Ton iPhone te proposera de l'enregistrer.</p>
+      <input type="email" id="sEmail" name="email" required placeholder="Adresse e-mail" autocomplete="username" aria-label="Adresse e-mail">
+      <input type="password" id="sPwd" name="new-password" required minlength="8" placeholder="Nouveau mot de passe" autocomplete="new-password" aria-label="Nouveau mot de passe">
+      <button class="pri" id="bSignup">Créer mon compte</button>
+      <button type="button" class="back">Retour</button>
     </form>
-    <p class="small" id="loginMsg"></p>
+    <form id="fForgot" hidden>
+      <p>Indique ton adresse : tu recevras un lien pour choisir un nouveau mot de passe. Ouvre-le dans Safari.</p>
+      <input type="email" id="fEmail" required placeholder="Adresse e-mail" autocomplete="username" aria-label="Adresse e-mail">
+      <button class="pri" id="bForgot">Recevoir le lien</button>
+      <button type="button" class="back">Retour</button>
+    </form>
+    <form id="fNewPwd" hidden autocomplete="on">
+      <p>Choisis ton nouveau mot de passe.</p>
+      <input type="password" id="nPwd" name="new-password" required minlength="8" placeholder="Nouveau mot de passe" autocomplete="new-password" aria-label="Nouveau mot de passe">
+      <button class="pri" id="bNewPwd">Enregistrer</button>
+    </form>
+    <p class="small" id="loginMsg" role="status"></p>
   </div>
 </section>
 
@@ -110,7 +124,7 @@
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
