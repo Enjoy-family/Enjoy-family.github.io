@@ -13,15 +13,16 @@
 <meta name="apple-mobile-web-app-title" content="À la maison">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="band" style="padding-bottom:18px">
   <div class="wrap">
     <h1>À la maison</h1>
     <nav aria-label="Modules">
-      <span class="on">Repas</span>
-      <span class="soon" title="Bientôt">Livres & écrans</span>
+      <a href="#repas" data-page="repas" class="on">Repas</a>
+      <a href="#livres" data-page="livres">Livres</a>
+      <span class="soon" title="Bientôt">Films & séries</span>
       <span class="soon" title="Bientôt">Garanties</span>
       <span class="soon" title="Bientôt">Travaux & astuces</span>
     </nav>
@@ -71,6 +72,7 @@
 
 <!-- Appli -->
 <main id="vApp" hidden>
+<div id="pRepas">
   <section class="band">
     <div class="wrap">
       <div class="wk">
@@ -100,7 +102,46 @@
       </div>
     </div>
   </section>
+</div>
+
+<div id="pLivres" hidden>
+  <section class="band">
+    <div class="wrap">
+      <div class="wk"><h2>Bibliothèque de la famille</h2><span class="small" id="bCount"></span></div>
+      <form class="row" id="bSearchF" role="search">
+        <input type="search" id="bQ" placeholder="Ajouter un livre : titre, auteur, ISBN…" aria-label="Chercher un livre à ajouter" autocomplete="off">
+        <button class="pri" id="bSearchB">Chercher</button>
+      </form>
+      <div id="bRes" class="bres" hidden></div>
+      <div class="chips" id="bFilt" role="tablist" aria-label="Filtrer la bibliothèque">
+        <button data-f="tous" class="on">Tous</button>
+        <button data-f="envie">Mes envies</button>
+        <button data-f="en_cours">En cours</button>
+        <button data-f="lu">Lus</button>
+        <button data-f="coeur">Coups de cœur</button>
+        <button data-f="maison">À la maison</button>
+      </div>
+      <input type="search" id="bFind" placeholder="Filtrer : titre, auteur, prénom…" aria-label="Filtrer la bibliothèque" style="margin:10px 0 16px">
+      <div id="bLib" class="lib"></div>
+    </div>
+  </section>
+</div>
 </main>
+
+<div class="modal" id="mLivre" role="dialog" aria-modal="true" aria-labelledby="mlT">
+  <form class="box" id="fLivre">
+    <div class="lhead"><img id="mlImg" alt=""><div><h2 id="mlT">Livre</h2><p class="small" id="mlA"></p></div></div>
+    <p class="small" id="mlD" style="max-height:120px;overflow:auto;margin:0"></p>
+    <fieldset class="seg" id="mlStat"><legend>Pour moi</legend>
+      <button type="button" data-s="envie">Envie de le lire</button><button type="button" data-s="en_cours">En cours</button><button type="button" data-s="lu">Lu</button>
+    </fieldset>
+    <div class="stars" id="mlStars" aria-label="Ma note"></div>
+    <label>Mon avis<textarea id="mlC" rows="3" placeholder="Ce que j'en ai pensé, à qui je le conseille…"></textarea></label>
+    <label class="chk"><input type="checkbox" id="mlHome"> On l'a à la maison</label>
+    <div id="mlOthers"></div>
+    <div class="btns"><button type="button" id="mlDel">Retirer</button><button type="button" data-close>Fermer</button><button class="pri">Enregistrer</button></div>
+  </form>
+</div>
 
 <div class="modal" id="mMeal" role="dialog" aria-modal="true" aria-labelledby="mmT">
   <form class="box" id="fMeal">
@@ -125,7 +166,8 @@
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="livres.js?v=7"></script>
 </body>
 </html>

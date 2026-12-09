@@ -83,6 +83,14 @@ function live() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && me) loadAll(); });
 
+/* ---------- onglets ---------- */
+function route() {
+  const page = location.hash === '#livres' ? 'livres' : 'repas';
+  $('#pRepas').hidden = page !== 'repas'; $('#pLivres').hidden = page !== 'livres';
+  document.querySelectorAll('nav a[data-page]').forEach(a => a.classList.toggle('on', a.dataset.page === page));
+}
+window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+
 /* ---------- session ---------- */
 async function onSession(session) {
   me = session?.user?.email || null;
@@ -92,8 +100,9 @@ async function onSession(session) {
   if (error || !data) { $('#who').textContent = me; return show('#vRefus'); }
   const { data: moi } = await sb.from('membres').select('prenom').ilike('email', me).maybeSingle();
   $('#who').textContent = moi?.prenom ? `Bonjour ${moi.prenom}` : me;
-  show('#vApp');
+  show('#vApp'); route();
   await loadAll(); live();
+  window.dispatchEvent(new CustomEvent('famille:pret', { detail: { sb, me, who, toast, esc } }));
 }
 // setTimeout : ne jamais appeler Supabase directement dans ce rappel (sinon blocage)
 sb.auth.onAuthStateChange((ev, session) => {
