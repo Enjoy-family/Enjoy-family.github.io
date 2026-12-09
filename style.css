@@ -66,3 +66,7 @@ nav span.soon{opacity:.7}
 .box .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 #toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:10;max-width:90vw}
 .login a{color:var(--tomd)}
+.sug{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow-y:auto}
+.sug:empty{display:none}
+.sug button{min-height:38px;font-size:14px;border-radius:999px;background:var(--card);padding:0 12px}
+.sug button b{font-weight:600;color:var(--tomd)}

@@ -153,12 +153,23 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
 /* ---------- repas ---------- */
 let curK = null;
+const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function renderSug() {
+  const q = norm($('#mmIn').value.trim());
+  const used = new Set([...repas.values()].map(r => norm(r.texte)));
+  let list = [...recettes.values()].filter(r => !q || norm(r.nom + ' ' + r.tags.join(' ') + ' ' + r.ingredients.join(' ')).includes(q));
+  if (q && list.some(r => norm(r.nom) === q)) list = [];
+  list.sort((a, b) => (norm(a.nom).startsWith(q) ? 0 : 1) - (norm(b.nom).startsWith(q) ? 0 : 1) || (used.has(norm(a.nom)) - used.has(norm(b.nom))) || a.nom.localeCompare(b.nom, 'fr'));
+  $('#mmSug').innerHTML = list.slice(0, q ? 12 : 30).map(r => `<button type="button" data-nom="${esc(r.nom)}">${esc(r.nom)}</button>`).join('');
+}
+$('#mmIn').addEventListener('input', renderSug);
+$('#mmSug').addEventListener('click', e => { const b = e.target.closest('[data-nom]'); if (!b) return; $('#mmIn').value = b.dataset.nom; renderSug(); $('#mmNote').focus(); });
 $('#grid').addEventListener('click', e => {
   const c = e.target.closest('.cell'); if (!c) return;
   curK = c.dataset.k; const p = repas.get(curK) || {}; const [d, m] = curK.split('_'); const dt = new Date(d + 'T12:00');
   $('#mmT').textContent = `${JOURS[(dt.getDay() + 6) % 7]} ${dt.getDate()} ${MOIS[dt.getMonth()]} — ${m}`;
   $('#mmIn').value = p.texte || ''; $('#mmNote').value = p.note || '';
-  open('#mMeal');
+  open('#mMeal'); renderSug();
 });
 $('#fMeal').addEventListener('submit', async e => {
   e.preventDefault();
